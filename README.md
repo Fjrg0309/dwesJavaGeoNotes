@@ -10,3 +10,15 @@ Incluye Gradle Wrapper (scripts) para facilitar la ejecución.
   ./gradlew run
   ./gradlew examples
   ```
+  ## Lista de ejercicios completados - Equipo (Manolo Cárdeno Sánchez, Manuel Arana Saborido, Francisco José Redondo González)
+  - Bloque A: A1, A2
+  - Bloque B: B1, B2
+  - Bloque C: C1
+  - Bloque D: D1, D2
+  - Bloque E: E1, E2
+  - Bloque F: F1, F2
+  - Bloque G: G1
+
+  ## Decisiones de diseño
+  Hemos seguido las buenas prácticas aprendidas durante nuestra formación en Java y algunos métodos los hemos modificado para que fueran     más legibles, en vez de en una linea en varias. El resto simplemente hemos seguido la guía del ejercicio y hecho los cambios oportunos.
+  En nuestro caso, en el centro nunca dimos Kotlin y dimos Java.
