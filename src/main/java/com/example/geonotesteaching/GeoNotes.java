@@ -1,6 +1,7 @@
 package com.example.geonotesteaching;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Scanner;
 
@@ -86,6 +87,7 @@ public class GeoNotes {
                     case 6 -> listarRecientes();
                     case 7 -> busquedaAvanzada();
                     case 8 -> consultarWhere();
+                    case 9 -> mostrarInverso();
                     default -> System.out.println("❌ Opción no válida. Inténtalo de nuevo.");
                 }
             } catch (NumberFormatException e) {
@@ -110,6 +112,7 @@ public class GeoNotes {
         System.out.println("6. Listar las notas más recientes");
         System.out.println("7. Búsqueda avanzada");
         System.out.println("8. Consultar where");
+        System.out.println("9. Mostrar notas inversas");
         System.out.print("Elige una opción: ");
     }
 
@@ -203,29 +206,31 @@ public class GeoNotes {
                 n.id(), n.title(), n.content()));
     }
 
-    private static void busquedaAvanzada() {
-        System.out.println("Buscar por clave o por latitud/longitud");
-        String busqueda = scanner.nextLine();
-        if (busqueda.equals("clave"))
+    private static void busquedaAvanzada() throws NumberFormatException {
+        System.out.println("1.Buscar por clave");
+        System.out.println("2.Buscar por latitud/longitud");
+        int eleccion = Integer.parseInt(scanner.nextLine().trim());
+        if (eleccion == 1)
             buscarPorClave();
-        else
+        else if (eleccion == 2)
             busquedaLatLong();
+        else
+            System.out.println("Opción no válida");
     }
 
-    private static void busquedaLatLong() {
+    private static void busquedaLatLong() throws NumberFormatException {
         String respuesta = "";
         int min, max;
 
         do {
             System.out.println("Indica si quieres buscar por Latitud o Longitud (lat - lon):");
-            respuesta = scanner.next();
+            respuesta = scanner.nextLine();
 
             System.out.println("Indica el mínimo del rango:");
-            min = scanner.nextInt();
+            min = Integer.parseInt(scanner.nextLine().trim());
             System.out.println("Indica el máximo del rango:");
-            max = scanner.nextInt();
+            max = Integer.parseInt(scanner.nextLine().trim());
 
-            scanner.nextLine();
         } while ((!respuesta.equals("lat") || !respuesta.equals("lon")) && min > max);
 
         for (Long id : timeline.getNotes().keySet()) {
@@ -255,6 +260,14 @@ public class GeoNotes {
         }
     }
 
+    private static void mostrarInverso() {
+        Collection<Note> notas = timeline.reversed();
+
+        for (Note note : notas) {
+            System.out.println(note);
+        }
+    }
+
     private static void exportNotesToJson() {
         /*
          * INNER CLASS NO ESTÁTICA:
@@ -280,10 +293,9 @@ public class GeoNotes {
         System.out.println(json);
     }
 
-    private static void listarRecientes() {
+    private static void listarRecientes() throws NumberFormatException {
         System.out.println("Cuántas notas quieres ver: ");
-        int n = scanner.nextInt();
-        scanner.nextLine();
+        int n = Integer.parseInt(scanner.nextLine().trim());
         List<Note> recientes = timeline.latest(n);
         for (Note note : recientes) {
             System.out.println(note);

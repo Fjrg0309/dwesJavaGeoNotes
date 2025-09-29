@@ -5,6 +5,7 @@ package com.example.geonotesteaching;
 // El 'pattern matching' en el 'case' permite desestructurar el objeto y
 // aplicar una condición ('when') de forma concisa.
 final class Describe {
+
     public static String describeAttachment(Attachment a) {
         return switch (a) {
             case Photo p when p.width() > 1920 ->
