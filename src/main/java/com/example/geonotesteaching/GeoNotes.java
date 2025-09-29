@@ -1,6 +1,7 @@
 package com.example.geonotesteaching;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Scanner;
 
 /*
@@ -21,18 +22,22 @@ public class GeoNotes {
 
     /*
      * timeline es el "modelo" de la aplicación: guarda las notas en memoria.
-     * Timeline tiene una inner class no estática (Render) que sabe exportar el contenido a JSON con Text Blocks.
-     * -> OJO: inner class no estática = necesita una instancia externa para crearse (ver exportNotesToJson()).
+     * Timeline tiene una inner class no estática (Render) que sabe exportar el
+     * contenido a JSON con Text Blocks.
+     * -> OJO: inner class no estática = necesita una instancia externa para crearse
+     * (ver exportNotesToJson()).
      */
     private static final Timeline timeline = new Timeline();
 
     /*
-     * Scanner para leer del stdin. Mantener uno único y reutilizarlo es buena práctica para la CLI.
+     * Scanner para leer del stdin. Mantener uno único y reutilizarlo es buena
+     * práctica para la CLI.
      */
     private static final Scanner scanner = new Scanner(System.in);
 
     /*
-     * Generador simple de IDs. En un proyecto real, probablemente usarías UUID o una secuencia persistente.
+     * Generador simple de IDs. En un proyecto real, probablemente usarías UUID o
+     * una secuencia persistente.
      */
     private static long noteCounter = 1;
 
@@ -40,7 +45,8 @@ public class GeoNotes {
     public static void main(String[] args) {
         /*
          * Modo "examples":
-         * Gradle define una tarea 'examples' que invoca main con el argumento "examples".
+         * Gradle define una tarea 'examples' que invoca main con el argumento
+         * "examples".
          * Útil para mostrar rápidamente la salida JSON sin teclear en la CLI.
          */
         if (args != null && args.length > 0 && "examples".equalsIgnoreCase(args[0])) {
@@ -58,15 +64,18 @@ public class GeoNotes {
 
                 /*
                  * Leemos la opción como String y la convertimos a int.
-                 * En lugar de nextInt(), usamos nextLine()+parseInt() para evitar "pegarse" con saltos de línea restantes.
+                 * En lugar de nextInt(), usamos nextLine()+parseInt() para evitar "pegarse" con
+                 * saltos de línea restantes.
                  */
                 int choice = Integer.parseInt(scanner.nextLine().trim());
 
                 /*
                  * SWITCH EXPRESSION (Java 14):
                  * - Sintaxis con flechas (->), no hace falta 'break' y es más clara.
-                 * - Si usáramos bloques complejos, podríamos usar 'yield' para devolver un valor.
-                 * Aquí lo empleamos en su forma de "switch moderno" sobre efectos (no devuelve valor).
+                 * - Si usáramos bloques complejos, podríamos usar 'yield' para devolver un
+                 * valor.
+                 * Aquí lo empleamos en su forma de "switch moderno" sobre efectos (no devuelve
+                 * valor).
                  */
                 switch (choice) {
                     case 1 -> createNote();
@@ -74,11 +83,15 @@ public class GeoNotes {
                     case 3 -> filterNotes();
                     case 4 -> exportNotesToJson();
                     case 5 -> running = false;
+                    case 6 -> listarRecientes();
+                    case 7 -> busquedaAvanzada();
+                    case 8 -> consultarWhere();
                     default -> System.out.println("❌ Opción no válida. Inténtalo de nuevo.");
                 }
             } catch (NumberFormatException e) {
                 /*
-                 * Manejo de errores "clásico" (en Kotlin tendrías null-safety y Result más idiomáticos).
+                 * Manejo de errores "clásico" (en Kotlin tendrías null-safety y Result más
+                 * idiomáticos).
                  * Aquí mostramos un mensaje claro al usuario.
                  */
                 System.out.println("❌ Entrada no válida. Por favor, ingresa un número.");
@@ -94,20 +107,25 @@ public class GeoNotes {
         System.out.println("3. Filtrar notas por palabra clave");
         System.out.println("4. Exportar notas a JSON (Text Blocks)");
         System.out.println("5. Salir");
+        System.out.println("6. Listar las notas más recientes");
+        System.out.println("7. Búsqueda avanzada");
+        System.out.println("8. Consultar where");
         System.out.print("Elige una opción: ");
     }
 
     private static void createNote() {
         System.out.println("\n--- Crear una nueva nota ---");
 
-        // 'var' (Java 10) para inferencia local: útil para código más legible; en APIs públicas, mejor tipos explícitos.
+        // 'var' (Java 10) para inferencia local: útil para código más legible; en APIs
+        // públicas, mejor tipos explícitos.
         System.out.print("Título: ");
         var title = scanner.nextLine();
         System.out.print("Contenido: ");
         var content = scanner.nextLine();
 
         /*
-         * Lectura robusta de números: mejor parsear desde nextLine() para controlar errores y limpieza del buffer.
+         * Lectura robusta de números: mejor parsear desde nextLine() para controlar
+         * errores y limpieza del buffer.
          * (Si fuese una app real, haríamos bucles hasta entrada válida).
          */
         System.out.print("Latitud: ");
@@ -118,18 +136,22 @@ public class GeoNotes {
 
             /*
              * RECORDS (Java 16):
-             * - GeoPoint es un record con "compact constructor" que valida rangos (ver clase GeoPoint).
+             * - GeoPoint es un record con "compact constructor" que valida rangos (ver
+             * clase GeoPoint).
              * - Note también es record; su constructor valida title/location/createdAt.
-             * Ventaja: menos boilerplate (constructor/getters/equals/hashCode/toString generados).
+             * Ventaja: menos boilerplate (constructor/getters/equals/hashCode/toString
+             * generados).
              */
 
             var geoPoint = new GeoPoint(lat, lon);
 
             /*
-             * Instant.now() (java.time) para timestamps — la API java.time es la recomendada desde Java 8.
-             * attachment lo dejamos a null en este flujo simple; podrías pedirlo al usuario.
+             * Instant.now() (java.time) para timestamps — la API java.time es la
+             * recomendada desde Java 8.
+             * attachment lo dejamos a null en este flujo simple; podrías pedirlo al
+             * usuario.
              */
-            var note = new Note(noteCounter++, title, content, geoPoint, Instant.now(), null);
+            var note = new Note(noteCounter++, title, content, geoPoint, Instant.now(), new Audio("song.mp3", 320));
             timeline.addNote(note);
             System.out.println("✅ Nota creada con éxito.");
         } catch (IllegalArgumentException e) {
@@ -165,8 +187,10 @@ public class GeoNotes {
         System.out.println("\n--- Resultados de búsqueda ---");
 
         /*
-         * Streams (desde Java 8) — muy similares a las funciones de colección en Kotlin.
-         * Filtramos por título o contenido y recogemos en una List inmutable (toList() desde Java 16 retorna una lista no modificable).
+         * Streams (desde Java 8) — muy similares a las funciones de colección en
+         * Kotlin.
+         * Filtramos por título o contenido y recogemos en una List inmutable (toList()
+         * desde Java 16 retorna una lista no modificable).
          */
         var filtered = timeline.getNotes().values().stream()
                 .filter(n -> n.title().contains(keyword) || n.content().contains(keyword))
@@ -179,20 +203,75 @@ public class GeoNotes {
                 n.id(), n.title(), n.content()));
     }
 
+    private static void busquedaAvanzada() {
+        System.out.println("Buscar por clave o por latitud/longitud");
+        String busqueda = scanner.nextLine();
+        if (busqueda.equals("clave"))
+            buscarPorClave();
+        else
+            busquedaLatLong();
+    }
+
+    private static void busquedaLatLong() {
+        String respuesta = "";
+        int min, max;
+
+        do {
+            System.out.println("Indica si quieres buscar por Latitud o Longitud (lat - lon):");
+            respuesta = scanner.next();
+
+            System.out.println("Indica el mínimo del rango:");
+            min = scanner.nextInt();
+            System.out.println("Indica el máximo del rango:");
+            max = scanner.nextInt();
+
+            scanner.nextLine();
+        } while ((!respuesta.equals("lat") || !respuesta.equals("lon")) && min > max);
+
+        for (Long id : timeline.getNotes().keySet()) {
+
+            if ("lat".equals(respuesta)) {
+                double lat = timeline.getNote(id).location().lat();
+
+                if (lat <= max && lat >= min) {
+                    System.out.println(timeline.getNote(id));
+                }
+            } else if ("lon".equals(respuesta)) {
+                double lon = timeline.getNote(id).location().lon();
+
+                if (lon <= max && lon >= min) {
+                    System.out.println(timeline.getNote(id));
+                }
+            }
+        }
+    }
+
+    private static void buscarPorClave() {
+        System.out.print("Dime la palabra clave: ");
+        String palabraClave = scanner.nextLine();
+        for (Note note : timeline.getNotes().values()) {
+            if (note.title().contains(palabraClave))
+                System.out.println(note);
+        }
+    }
+
     private static void exportNotesToJson() {
         /*
          * INNER CLASS NO ESTÁTICA:
          * - Timeline.Render es una clase interna "no estática" (inner class).
          * - Por eso se instancia con: timeline.new Render()
-         * - Así Render queda LIGADA a ESTA instancia de Timeline (y accede a sus 'notes').
+         * - Así Render queda LIGADA a ESTA instancia de Timeline (y accede a sus
+         * 'notes').
          *
-         * Si Render fuera 'static', se instanciaría como 'new Timeline.Render(timeline)' pasando la Timeline explícita.
+         * Si Render fuera 'static', se instanciaría como 'new
+         * Timeline.Render(timeline)' pasando la Timeline explícita.
          */
         var renderer = timeline.new Render(); // ¿Por qué esto no funciona new Timeline().new Render();?
 
         /*
          * TEXT BLOCKS (Java 15) — ver Timeline.Render:
-         * - Allí se usan literales de cadena multilínea """ ... """ para construir JSON legible.
+         * - Allí se usan literales de cadena multilínea """ ... """ para construir JSON
+         * legible.
          * - Se normaliza la indentación y no necesitas escapar comillas constantemente.
          */
         String json = renderer.export();
@@ -201,11 +280,27 @@ public class GeoNotes {
         System.out.println(json);
     }
 
+    private static void listarRecientes() {
+        System.out.println("Cuántas notas quieres ver: ");
+        int n = scanner.nextInt();
+        scanner.nextLine();
+        List<Note> recientes = timeline.latest(n);
+        for (Note note : recientes) {
+            System.out.println(note);
+        }
+    }
+
+    private static void consultarWhere() {
+        for (Note note : timeline.getNotes().values()) {
+            System.out.println(Match.where(note.location()));
+        }
+    }
+
     private static void seedExamples() {
         /*
          * Semilla de ejemplo para la tarea Gradle 'examples'.
          * También aquí vemos la jerarquía sellada (sealed) Attachment con tres records:
-         *   Photo, Audio, Link — y cómo se pasan a Note como polimorfismo clásico.
+         * Photo, Audio, Link — y cómo se pasan a Note como polimorfismo clásico.
          */
         timeline.addNote(new Note(noteCounter++, "Cádiz", "Playita",
                 new GeoPoint(36.5297, -6.2927),
@@ -220,13 +315,18 @@ public class GeoNotes {
         timeline.addNote(new Note(noteCounter++, "Córdoba", "Mezquita",
                 new GeoPoint(37.8790, -4.7794),
                 Instant.now(),
-                new Link("http://cordoba", "Oficial")));        /*
-         * DONDE VER EL RESTO DE NOVEDADES:
-         * - Pattern matching para instanceof + switch con guardas 'when': ver Describe.
-         * - Record patterns (Java 21): ver Match (desestructurar GeoPoint en switch/if).
-         * - SequencedMap / reversed(): ver Timeline (versión moderna). En este “teaching” usamos LinkedHashMap clásico,
-         *   pero explica a los alumnos que en Java 21 LinkedHashMap implementa SequencedMap y se puede pedir la vista invertida.
-         * - Virtual Threads: demo aparte en el otro proyecto “moderno” (no se usan aquí).
-         */
+                new Link("http://cordoba", "Oficial"))); /*
+                                                          * DONDE VER EL RESTO DE NOVEDADES:
+                                                          * - Pattern matching para instanceof + switch con guardas
+                                                          * 'when': ver Describe.
+                                                          * - Record patterns (Java 21): ver Match (desestructurar
+                                                          * GeoPoint en switch/if).
+                                                          * - SequencedMap / reversed(): ver Timeline (versión moderna).
+                                                          * En este “teaching” usamos LinkedHashMap clásico,
+                                                          * pero explica a los alumnos que en Java 21 LinkedHashMap
+                                                          * implementa SequencedMap y se puede pedir la vista invertida.
+                                                          * - Virtual Threads: demo aparte en el otro proyecto “moderno”
+                                                          * (no se usan aquí).
+                                                          */
     }
 }
